@@ -1,22 +1,25 @@
-# 🌊🌱 Water Level & Soil Moisture Monitoring (ESP32 + HW-038)
+# 🌊🌱 Smart Soil Moisture Monitoring System (ESP32 + HW-038 + IoT)
 
 ## 📌 Project Overview
-This project demonstrates how to use the HW-038 water level sensor with an ESP32 to measure:
-- Water level
-- Soil moisture (basic approximation)
+This project uses the HW-038 water level sensor with an ESP32 to monitor:
+- 🌱 Soil moisture (approximate)
+- 💧 Water presence
 
-The sensor readings are displayed on the Serial Monitor.
+The system now sends **real-time data to a mobile phone** using IoT, allowing remote monitoring.
 
 ---
 
-## 🚀 Today's Progress
-- Connected HW-038 sensor with ESP32  
-- Read analog values using GPIO34  
-- Displayed real-time data on Serial Monitor  
-- Converted raw values into percentage (%)  
-- Implemented status levels:
-  - LOW / MEDIUM / HIGH (water)
-  - DRY / MOIST / WET (soil)
+## 🚀 Current Progress (Day 2)
+- ✅ Connected HW-038 sensor with ESP32  
+- ✅ Read analog values using GPIO34  
+- ✅ Displayed data on Serial Monitor  
+- ✅ Converted raw values into percentage (%)  
+- ✅ Implemented status levels:
+  - DRY / MOIST / WET  
+- ✅ Connected ESP32 to WiFi  
+- ✅ Integrated with Blynk IoT platform 📱  
+- ✅ Displaying live data on mobile app  
+- ✅ Calibrated sensor for accurate readings  
 
 ---
 
@@ -25,6 +28,7 @@ The sensor readings are displayed on the Serial Monitor.
 - HW-038 Water Level Sensor  
 - Jumper Wires  
 - Breadboard  
+- Smartphone (for IoT monitoring)  
 
 ---
 
@@ -38,9 +42,29 @@ The sensor readings are displayed on the Serial Monitor.
 
 ---
 
-## 💻 Code
+## 📱 IoT Platform Used
+- Blynk IoT (Mobile App)
+
+Features:
+- 📊 Live moisture percentage (Gauge)
+- 🏷 Status display (DRY / MOIST / WET)
+- 🌐 Remote monitoring over WiFi
+
+---
+
+## 💻 Code (ESP32 + WiFi + Blynk)
 
 ```cpp
+#define BLYNK_TEMPLATE_ID "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "Soil Moisture Monitor"
+#define BLYNK_AUTH_TOKEN "YOUR_AUTH_TOKEN"
+
+#include <WiFi.h>
+#include <BlynkSimpleEsp32.h>
+
+char ssid[] = "YOUR_WIFI";
+char pass[] = "YOUR_PASSWORD";
+
 #define SENSOR_PIN 34
 
 int value = 0;
@@ -48,50 +72,72 @@ int percentage = 0;
 
 void setup() {
   Serial.begin(115200);
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
 }
 
 void loop() {
+  Blynk.run();
+
   value = analogRead(SENSOR_PIN);
-  percentage = map(value, 0, 4095, 0, 100);
+
+  // 🔧 Calibrated values (update based on your testing)
+  percentage = map(value, 400, 2400, 0, 100);
+  percentage = constrain(percentage, 0, 100);
+
+  String status;
+
+  if (percentage < 30) {
+    status = "DRY";
+  } 
+  else if (percentage < 70) {
+    status = "MOIST";
+  } 
+  else {
+    status = "WET";
+  }
+
+  // Send to mobile app
+  Blynk.virtualWrite(V0, percentage);
+  Blynk.virtualWrite(V1, status);
 
   Serial.print("Value: ");
   Serial.print(value);
-  Serial.print(" | Percentage: ");
+  Serial.print(" | Moisture: ");
   Serial.print(percentage);
   Serial.print("% | Status: ");
+  Serial.println(status);
 
-  if (percentage < 30) {
-    Serial.println("LOW / DRY");
-  } 
-  else if (percentage < 70) {
-    Serial.println("MEDIUM / MOIST");
-  } 
-  else {
-    Serial.println("HIGH / WET");
-  }
-
-  delay(1000);
+  delay(2000);
 }
 ```
 
 ---
 
-## 🧪 Sample Output
+## 🧪 Sample Output (Serial Monitor)
 
 ```
-Value: 350 | Percentage: 8% | Status: LOW / DRY
-Value: 1500 | Percentage: 36% | Status: MEDIUM / MOIST
-Value: 3200 | Percentage: 78% | Status: HIGH / WET
+Value: 520 | Moisture: 10% | Status: DRY
+Value: 1500 | Moisture: 50% | Status: MOIST
+Value: 2300 | Moisture: 95% | Status: WET
 ```
+
+---
+
+## 📱 Mobile App Output
+- 📊 Gauge shows moisture percentage  
+- 🏷 Label shows status (DRY / MOIST / WET)  
+- 🟢 Device status: ONLINE  
 
 ---
 
 ## ⚙️ Calibration
-Sensor values may vary depending on environment.
+Sensor values vary based on soil and environment.
 
 Steps:
-1. Measure values for dry, medium, and wet conditions  
-2. Update mapping in code:
+1. Measure:
+   - Dry soil value  
+   - Wet soil value  
+2. Update mapping:
 
 ```cpp
 percentage = map(value, MIN_VALUE, MAX_VALUE, 0, 100);
@@ -100,22 +146,24 @@ percentage = map(value, MIN_VALUE, MAX_VALUE, 0, 100);
 ---
 
 ## ⚠️ Limitations
-- Not a dedicated soil sensor (approximate results)
-- Sensor may corrode over time
-- Readings may fluctuate
+- Not a dedicated soil moisture sensor (approximate readings)  
+- Sensor may corrode over time  
+- Readings may fluctuate  
 
 ---
 
 ## 🔮 Future Improvements
-- Add buzzer alerts  
-- Automatic water pump control  
-- IoT dashboard using ESP32 WiFi  
-- Cloud data logging  
+- 💧 Automatic plant watering system (relay + pump)  
+- 🔔 Notifications when soil is dry  
+- 📊 Cloud data logging (ThingSpeak / Firebase)  
+- 📈 Historical data graphs  
+- 🌿 Multiple sensor support  
 
 ---
 
 ## 📂 Project Status
-Initial prototype completed
+🟢 IoT-enabled prototype completed  
+🟡 Ready for automation (auto watering system)
 
 ---
 
